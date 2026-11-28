@@ -39,10 +39,13 @@ function toastGoster(mesaj, tur = 'bilgi') {
 
 function varsayilanVeri() {
   return {
-    profil: { yas: null, boy: null, kilo: null, sporDali: null },
+    // Not: profil SADECE Nabız Bölgesi Hesaplayıcı (Karvonen formülü)
+    // için tutulur — ACWR hesaplamasına hiçbir şekilde karışmaz,
+    // çünkü ACWR zaten kişinin kendi geçmişiyle normalize olur.
+    profil: { yas: null, dinlenikNabiz: null },
     gecmisSakatlanmalar: [],
     antrenmanYukleri: [],      // { tarih, sureDk, rpe, yuk, anormalMi }
-    rehabProgramlari: []       // Hafta 3'te doldurulacak
+    rehabProgramlari: []
   };
 }
 
@@ -51,8 +54,14 @@ function getData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return varsayilanVeri();
     const parsed = JSON.parse(raw);
-    // Eksik alanları varsayılanla tamamla (ileride yeni alan eklenirse eski veriler bozulmasın)
-    return { ...varsayilanVeri(), ...parsed };
+    // Eksik alanları varsayılanla tamamla (ileride yeni alan eklenirse eski veriler bozulmasın).
+    // profil ayrıca kendi içinde birleştirilir, yoksa eski bir profil
+    // şekli varsa yeni alanlar (örn. dinlenikNabiz) kaybolabilirdi.
+    return {
+      ...varsayilanVeri(),
+      ...parsed,
+      profil: { ...varsayilanVeri().profil, ...(parsed.profil || {}) }
+    };
   } catch (err) {
     console.error('Veri okunurken hata oluştu, varsayılan veriye dönülüyor:', err);
     return varsayilanVeri();
@@ -164,7 +173,7 @@ function navigasyonuBaglat() {
   });
 
   const baslangicView = window.location.hash.replace('#', '') || 'dashboard';
-  viewGoster(['dashboard', 'antrenman', 'rehab'].includes(baslangicView) ? baslangicView : 'dashboard');
+  viewGoster(['dashboard', 'antrenman', 'rehab', 'nabiz'].includes(baslangicView) ? baslangicView : 'dashboard');
 }
 
 /* ----------------------------------------------------------
@@ -951,6 +960,110 @@ function anaPaneliRenderla() {
 }
 
 /* ----------------------------------------------------------
+   NABIZ BÖLGESİ HESAPLAYICI (Karvonen Formülü)
+   Maks. Nabız = 220 − yaş
+   Nabız Rezervi (HRR) = Maks. Nabız − Dinlenik Nabız
+   Hedef Nabız = (HRR × yüzde) + Dinlenik Nabız
+   Bu modül SADECE burada kullanılır — ACWR/risk skoruna
+   hiçbir etkisi yoktur, kasıtlı olarak ayrı tutulmuştur.
+   ---------------------------------------------------------- */
+
+const NABIZ_BOLGELERI_SABLONU = [
+  { ad: 'Bölge 1 — Toparlanma', altYuzde: 0.50, ustYuzde: 0.60, aciklama: 'Aktif dinlenme, ısınma/soğuma' },
+  { ad: 'Bölge 2 — Hafif (Yağ Yakım)', altYuzde: 0.60, ustYuzde: 0.70, aciklama: 'Uzun süreli, kolay tempo dayanıklılık' },
+  { ad: 'Bölge 3 — Orta (Aerobik)', altYuzde: 0.70, ustYuzde: 0.80, aciklama: 'Aerobik kapasite gelişimi' },
+  { ad: 'Bölge 4 — Zor (Anaerobik Eşik)', altYuzde: 0.80, ustYuzde: 0.90, aciklama: 'Laktat eşiği antrenmanı' },
+  { ad: 'Bölge 5 — Maksimum', altYuzde: 0.90, ustYuzde: 1.00, aciklama: 'Kısa süreli, yüksek şiddetli interval' }
+];
+
+function profilGirisiniDogrula(yas, nabiz) {
+  const yasSayi = Number(yas);
+  const nabizSayi = Number(nabiz);
+  if (!yas || !Number.isFinite(yasSayi) || yasSayi < 10 || yasSayi > 100) {
+    return { gecerli: false, hata: 'Yaş 10 ile 100 arasında olmalı.' };
+  }
+  if (!nabiz || !Number.isFinite(nabizSayi) || nabizSayi < 30 || nabizSayi > 120) {
+    return { gecerli: false, hata: 'Dinlenik nabız 30 ile 120 arasında olmalı.' };
+  }
+  if (nabizSayi >= 220 - yasSayi) {
+    return { gecerli: false, hata: 'Dinlenik nabız, tahmini maksimum nabızdan küçük olmalı — değerleri kontrol edin.' };
+  }
+  return { gecerli: true, hata: null };
+}
+
+function nabizBolgeleriniHesapla(yas, dinlenikNabiz) {
+  const maksNabiz = 220 - yas;
+  const nabizRezervi = maksNabiz - dinlenikNabiz;
+
+  return NABIZ_BOLGELERI_SABLONU.map(bolge => ({
+    ad: bolge.ad,
+    aciklama: bolge.aciklama,
+    alt: Math.round(nabizRezervi * bolge.altYuzde + dinlenikNabiz),
+    ust: Math.round(nabizRezervi * bolge.ustYuzde + dinlenikNabiz)
+  }));
+}
+
+function nabizIcerigiRenderla() {
+  const data = getData();
+  const sonucDiv = document.getElementById('nabiz-sonuc');
+  const { yas, dinlenikNabiz } = data.profil;
+
+  if (yas == null || dinlenikNabiz == null) {
+    sonucDiv.innerHTML = '<div class="card"><p class="placeholder-text">Bölgeleri hesaplamak için yukarıya yaşını ve dinlenik nabzını gir.</p></div>';
+    return;
+  }
+
+  const bolgeler = nabizBolgeleriniHesapla(yas, dinlenikNabiz);
+  const satirlarHtml = bolgeler.map((b, i) => `
+    <li class="nabiz-zone-row">
+      <div class="nabiz-zone-bar nabiz-zone-bar-${i + 1}"></div>
+      <div class="nabiz-zone-text">
+        <div class="nabiz-zone-ad">${b.ad}</div>
+        <div class="hint">${b.aciklama}</div>
+      </div>
+      <strong class="nabiz-zone-deger">${b.alt}-${b.ust}</strong>
+    </li>
+  `).join('');
+
+  sonucDiv.innerHTML = `
+    <div class="card">
+      <div class="card-title">Tahmini Maksimum Nabız: ${220 - yas} bpm</div>
+      <ul class="nabiz-zone-list">${satirlarHtml}</ul>
+    </div>`;
+}
+
+function profilFormunuBaglat() {
+  const form = document.getElementById('profil-form');
+  const yasInput = document.getElementById('profil-input-yas');
+  const nabizInput = document.getElementById('profil-input-nabiz');
+  const errorBox = document.getElementById('profil-form-error');
+
+  const data = getData();
+  if (data.profil.yas != null) yasInput.value = data.profil.yas;
+  if (data.profil.dinlenikNabiz != null) nabizInput.value = data.profil.dinlenikNabiz;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    errorBox.hidden = true;
+
+    const dogrulama = profilGirisiniDogrula(yasInput.value, nabizInput.value);
+    if (!dogrulama.gecerli) {
+      errorBox.textContent = dogrulama.hata;
+      errorBox.hidden = false;
+      return;
+    }
+
+    const guncelData = getData();
+    guncelData.profil.yas = Number(yasInput.value);
+    guncelData.profil.dinlenikNabiz = Number(nabizInput.value);
+    saveData(guncelData);
+
+    nabizIcerigiRenderla();
+    toastGoster('Nabız bölgeleri güncellendi.', 'basari');
+  });
+}
+
+/* ----------------------------------------------------------
    KOYU / AÇIK MOD
    Tercih yalnızca bu tarayıcıda (localStorage) hatırlanır.
    ---------------------------------------------------------- */
@@ -996,5 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   rehabFormunuBaglat();
   rehabListesiniBaglat();
   rehabIcerigiRenderla();
+  profilFormunuBaglat();
+  nabizIcerigiRenderla();
   anaPaneliRenderla();
 });

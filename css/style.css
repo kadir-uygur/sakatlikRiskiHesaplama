@@ -296,6 +296,28 @@ body {
 
 #rehab-yeni-btn { margin-bottom: 16px; }
 
+/* Nabız Bölgesi Hesaplayıcı */
+.nabiz-zone-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nabiz-zone-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nabiz-zone-bar {
+  width: 6px;
+  align-self: stretch;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.nabiz-zone-bar-1 { background: #99F6E4; }
+.nabiz-zone-bar-2 { background: #5EEAD4; }
+.nabiz-zone-bar-3 { background: #2DD4BF; }
+.nabiz-zone-bar-4 { background: #F59E0B; }
+.nabiz-zone-bar-5 { background: #DC2626; }
+.nabiz-zone-text { flex: 1; }
+.nabiz-zone-ad { font-size: 13.5px; font-weight: 600; }
+.nabiz-zone-deger { font-size: 14px; color: var(--color-primary); white-space: nowrap; }
+
 .simple-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .simple-list li {
   display: flex;

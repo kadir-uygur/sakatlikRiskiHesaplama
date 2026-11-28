@@ -30,9 +30,20 @@ web uygulaması. Tüm veriler yalnızca kullanıcının kendi tarayıcısında
 - [x] Mobil alt menü büyütüldü (ikon + daha büyük dokunma alanı) ve iPhone güvenli alan (safe-area) desteği eklendi — önceki haliyle en alttaki bazı butonlar menünün arkasında kalıp tıklanamıyordu
 - [x] "Aktif Rehab" sayacı düzeltildi (artık sadece tamamlanmamış programları sayıyor)
 - [x] Rehab kartında sakatlanma başlangıç tarihi gösteriliyor
+- [x] Nabız Bölgesi Hesaplayıcı (Karvonen formülü) — yaş ve dinlenik nabza dayalı 5 antrenman bölgesi
 - [ ] Her egzersiz için açıklayıcı kısa metin (sırada)
 - [ ] Verilerimi İndir/Yükle (JSON yedekleme) (Hafta 4)
 - [ ] GitHub Pages yayını (Hafta 4)
+
+## Nabız Bölgesi Hesaplayıcı Neden Ayrı Tutuldu?
+
+Projenin ilk planlama aşamasında "yaş/kilo gibi profil bilgilerini ACWR'ye de
+katalım mı" sorusu gündeme geldi. Bilinçli olarak **hayır** dendi: ACWR zaten
+kişinin kendi antrenman geçmişiyle normalize olan bir orandır, literatürde vücut
+ölçüsüne göre ayarlanmaz — böyle bir şey yapmak literatür dışı, uydurma bir
+kişiselleştirme olurdu. Bunun yerine, yaş ve dinlenik nabız bilgisi **sadece**
+Karvonen formülüyle nabız bölgesi hesaplamak için matematiksel olarak gerçekten
+gerekli olduğu bu modülde kullanılıyor. İki özellik birbirine hiç karışmıyor.
 
 ## Rehabilitasyon Modülü Nasıl Çalışıyor?
 

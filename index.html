@@ -46,6 +46,7 @@
       <button class="tab-btn" data-view="dashboard"><span class="tab-icon">📊</span><span class="tab-label">Ana Panel</span></button>
       <button class="tab-btn" data-view="antrenman"><span class="tab-icon">🏋️</span><span class="tab-label">Antrenman</span></button>
       <button class="tab-btn" data-view="rehab"><span class="tab-icon">🩹</span><span class="tab-label">Rehab</span></button>
+      <button class="tab-btn" data-view="nabiz"><span class="tab-icon">💓</span><span class="tab-label">Nabız</span></button>
     </nav>
 
     <div class="view-container">
@@ -178,6 +179,32 @@
         </form>
 
         <p class="disclaimer">Bu araç bir tahmin aracıdır, tıbbi tavsiye yerine geçmez. Ağrı veya rahatsızlık hissediyorsanız bir sağlık profesyoneline danışın.</p>
+      </section>
+
+      <!-- Nabız Bölgesi Hesaplayıcı -->
+      <section id="view-nabiz" class="view" hidden>
+        <header class="view-header">
+          <p class="eyebrow">Karvonen Formülü</p>
+          <h1>Nabız Bölgeleri</h1>
+        </header>
+
+        <form id="profil-form" class="card form-card">
+          <div class="field">
+            <label for="profil-input-yas">Yaş</label>
+            <input type="number" id="profil-input-yas" min="10" max="100" placeholder="Örn. 28" />
+          </div>
+          <div class="field">
+            <label for="profil-input-nabiz">Dinlenik Nabız (bpm)</label>
+            <input type="number" id="profil-input-nabiz" min="30" max="120" placeholder="Örn. 65" />
+            <p class="hint">Sabah uyanır uyanmaz, yataktan kalkmadan önce 1 dakika sayarak ölçülür.</p>
+          </div>
+          <div id="profil-form-error" class="form-error" hidden></div>
+          <button type="submit" class="btn btn-primary">Hesapla ve Kaydet</button>
+        </form>
+
+        <div id="nabiz-sonuc"></div>
+
+        <p class="disclaimer">Karvonen formülü (Maks. Nabız = 220 − yaş) genel bir tahmindir, kişiden kişiye gerçek maksimum nabız farklılık gösterebilir.</p>
       </section>
 
     </div>
