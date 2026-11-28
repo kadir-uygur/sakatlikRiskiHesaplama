@@ -1,0 +1,455 @@
+:root {
+  --color-bg: #F7F7F5;
+  --color-surface: #FFFFFF;
+  --color-border: #E5E7EB;
+  --color-text: #1F2937;
+  --color-text-muted: #6B7280;
+  --color-text-faint: #9CA3AF;
+  --color-primary: #0F766E;
+  --color-primary-light: #F0FDFA;
+  --color-warning-bg: #FFF7ED;
+  --color-warning-border: #FED7AA;
+  --color-warning-text: #9A3412;
+  --color-error-bg: #FEF2F2;
+  --color-error-text: #B91C1C;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --color-wrapper-bg: #E5E7EB; /* tablet/masaüstünde .app'in etrafındaki arka plan */
+  --color-app-border: #D1D5DB;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0F1115;
+  --color-surface: #1A1D23;
+  --color-border: #2D323C;
+  --color-text: #E5E7EB;
+  --color-text-muted: #9CA3AF;
+  --color-text-faint: #6B7280;
+  --color-primary: #2DD4BF;
+  --color-primary-light: rgba(45, 212, 191, .12);
+  --color-warning-bg: rgba(217, 119, 6, .15);
+  --color-warning-border: #92400E;
+  --color-warning-text: #FBBF24;
+  --color-error-bg: rgba(220, 38, 38, .15);
+  --color-error-text: #FCA5A5;
+  --color-wrapper-bg: #000000;
+  --color-app-border: #2D323C;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.app {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 72px; /* alt sekme çubuğu için yer */
+}
+
+.view {
+  padding: 24px 20px 12px;
+  flex: 1;
+}
+
+.view-header { margin-bottom: 16px; }
+.eyebrow { margin: 0; font-size: 12.5px; color: var(--color-text-faint); }
+.view-header h1 { margin: 2px 0 0; font-size: 22px; }
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.card-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+
+.risk-card {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 200ms ease-in-out;
+}
+.risk-card.risk-yetersiz { background: #6B7280; }
+.risk-card.risk-guvenli  { background: #0F766E; }
+.risk-card.risk-dikkat   { background: #D97706; }
+.risk-card.risk-yuksek   { background: #DC2626; }
+.risk-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  opacity: .85;
+}
+.badge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.2);
+}
+.risk-status { font-size: 26px; font-weight: 700; }
+.risk-detail { font-size: 13px; opacity: .9; }
+
+.load-chart { min-height: 90px; display: flex; align-items: center; justify-content: center; }
+.placeholder-text { color: var(--color-text-faint); font-size: 13px; margin: 0; }
+
+.stat-row { display: flex; gap: 12px; margin-bottom: 16px; }
+.stat-box {
+  flex: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-number { font-size: 20px; font-weight: 700; }
+.stat-label { font-size: 11.5px; color: var(--color-text-faint); }
+
+.disclaimer {
+  font-size: 11.5px;
+  color: var(--color-text-faint);
+  text-align: center;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+/* Form */
+.form-card { display: flex; flex-direction: column; gap: 16px; }
+.field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="date"],
+.field select {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+}
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input[type="range"] { flex: 1; }
+.range-value { font-weight: 600; color: var(--color-primary); min-width: 18px; }
+.hint { margin: 6px 0 0; font-size: 11.5px; color: var(--color-text-faint); }
+
+.form-error {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.form-warning {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.yuk-preview {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  border: 1px dashed #99F6E4;
+  font-size: 12.5px;
+  color: var(--color-primary);
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary { background: var(--color-primary); color: #fff; }
+
+.btn-secondary { background: var(--color-border); color: var(--color-text); }
+
+/* Rehabilitasyon modülü */
+.rehab-program-card { display: flex; flex-direction: column; gap: 10px; }
+.rehab-program-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.rehab-phase-track { display: flex; gap: 6px; }
+.phase-dot {
+  width: 22px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+.phase-dot.phase-done { background: var(--color-primary); }
+.phase-dot.phase-active { background: #FDBA74; }
+
+.rehab-exercise-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rehab-exercise-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.rehab-exercise-item input { width: auto; flex-shrink: 0; }
+
+.rehab-pain-value { font-weight: 600; color: var(--color-primary); min-width: 18px; }
+
+.phase-block {
+  border-top: 1px solid var(--color-border);
+  padding-top: 14px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.phase-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.phase-block-locked { opacity: .5; }
+.phase-block-done .rehab-exercise-readonly { text-decoration: line-through; color: var(--color-text-faint); }
+.rehab-exercise-readonly { font-size: 13.5px; color: var(--color-text-muted); padding: 2px 0; }
+
+.badge-done   { background: rgba(15,118,110,.15); color: var(--color-primary); }
+.badge-active { background: rgba(217,119,6,.15); color: #B45309; }
+.badge-locked { background: rgba(107,114,128,.15); color: #6B7280; }
+
+#rehab-yeni-btn { margin-bottom: 16px; }
+
+.simple-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.simple-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.simple-list li:last-child { border-bottom: none; }
+
+/* Alt navigasyon */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+.tab-btn {
+  flex: 1;
+  padding: 14px 0 18px;
+  background: none;
+  border: none;
+  font-size: 11px;
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+.tab-btn.active { color: var(--color-primary); font-weight: 600; }
+.nav-brand { display: none; }
+
+/* Gizlilik banner */
+.privacy-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+.privacy-overlay[hidden] {
+  display: none;
+}
+.privacy-card {
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: 100%;
+  max-width: 480px;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 22px 28px;
+}
+.privacy-card h2 { margin: 0 0 10px; font-size: 18px; }
+.privacy-card p { font-size: 13.5px; line-height: 1.6; color: var(--color-text-muted); margin: 0 0 10px; }
+.privacy-card ul { margin: 0 0 18px; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: var(--color-text-muted); }
+
+@media (max-width: 400px) {
+  .view { padding: 20px 16px 12px; }
+}
+
+/* ============================================================
+   AŞAĞIDAKİ İKİ MEDYA SORGUSU BİLEREK DOSYANIN EN SONUNDA:
+   .tabbar / .nav-brand gibi sınıfların temel (mobil) tanımları
+   yukarıda kaldığı için, bu override'ların her zaman sonra
+   gelip kazanması gerekiyor — aksi halde masaüstünde bile
+   mobildeki position:fixed kuralı araya girer.
+   ============================================================ */
+
+/* Tablet (560-899px): telefon genişliğini koru ama "çerçeve" gibi göster,
+   taşma değil kasıtlı bir tasarım olduğu belli olsun. */
+@media (min-width: 560px) and (max-width: 899.98px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 32px 16px;
+    background: var(--color-wrapper-bg);
+  }
+  .app {
+    position: relative;
+    min-height: 780px;
+    max-height: 860px;
+    overflow-y: auto;
+    border-radius: 28px;
+    border: 1px solid var(--color-app-border);
+    box-shadow: 0 20px 60px rgba(0,0,0,.18);
+  }
+  .tabbar {
+    position: absolute;
+    border-radius: 0 0 28px 28px;
+  }
+  .privacy-overlay {
+    position: absolute;
+  }
+}
+
+/* Masaüstü (900px+): gerçek bir responsive düzen — yan menü (sidebar)
+   + iki sütunlu ana panel. Artık telefon genişliğine sıkışmıyor. */
+@media (min-width: 900px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 16px;
+    background: var(--color-wrapper-bg);
+  }
+  .app {
+    position: relative;
+    flex-direction: row;
+    max-width: 960px;
+    width: 100%;
+    min-height: 640px;
+    max-height: 760px;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid var(--color-app-border);
+    box-shadow: 0 20px 60px rgba(0,0,0,.18);
+  }
+  .privacy-overlay {
+    position: absolute;
+  }
+
+  .tabbar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    width: 220px;
+    min-width: 220px;
+    gap: 4px;
+    padding: 28px 14px;
+    border-top: none;
+    border-right: 1px solid var(--color-border);
+    max-width: none;
+    margin: 0;
+    bottom: auto;
+    left: auto;
+    right: auto;
+  }
+  .nav-brand {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-primary);
+    padding: 0 10px 22px;
+  }
+  .tab-btn {
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .tab-btn.active { background: var(--color-primary-light); }
+
+  .view-container {
+    flex: 1;
+    padding-bottom: 0;
+    overflow-y: auto;
+  }
+  .view { padding: 32px 40px; }
+
+  .dashboard-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .dashboard-top .risk-card,
+  .dashboard-top .chart-card { margin-bottom: 0; }
+
+  .antrenman-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+}

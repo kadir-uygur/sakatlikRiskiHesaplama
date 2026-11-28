@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakatlanma Riski ve Rehabilitasyon Takip</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Gizlilik Uyarı Banner (ilk girişte gösterilir, bir daha gösterilmez) -->
+  <div id="privacy-banner" class="privacy-overlay" hidden>
+    <div class="privacy-card">
+      <h2>Verileriniz Size Ait</h2>
+      <p>Bu uygulama hiçbir kişisel veya sağlık verinizi sunucuda saklamaz — her şey yalnızca kendi tarayıcınızda tutulur.</p>
+      <p>Tarayıcı verilerinizi silerseniz veya cihaz değiştirirseniz kayıtlarınız kaybolur. Önerimiz:</p>
+      <ul>
+        <li>Bu siteyi telefonunuzda <strong>"Ana Ekrana Ekle"</strong> ile kullanın</li>
+        <li>Önemli dönemlerde <strong>"Verilerimi İndir"</strong> ile yedek alın</li>
+      </ul>
+      <button id="privacy-ok-btn" class="btn btn-primary">Anladım, Devam Et</button>
+    </div>
+  </div>
+
+  <main class="app">
+
+    <button type="button" id="theme-toggle" class="theme-toggle" title="Koyu/Açık mod" aria-label="Koyu/Açık mod">🌙</button>
+
+    <!-- Masaüstünde sol menüye dönüşür, mobilde alt sekme çubuğudur -->
+    <nav class="tabbar">
+      <div class="nav-brand">Sakatlanma Riski</div>
+      <button class="tab-btn" data-view="dashboard">Ana Panel</button>
+      <button class="tab-btn" data-view="antrenman">Antrenman</button>
+      <button class="tab-btn" data-view="rehab">Rehab</button>
+    </nav>
+
+    <div class="view-container">
+
+      <!-- Ana Panel -->
+      <section id="view-dashboard" class="view">
+        <header class="view-header">
+          <p class="eyebrow">Hoş geldin</p>
+          <h1>Ana Panel</h1>
+        </header>
+
+        <div class="dashboard-top">
+          <div id="risk-card" class="risk-card risk-yetersiz">
+            <div class="risk-card-top">
+              <span>GÜNCEL RİSK DURUMU</span>
+              <span class="badge">ACWR</span>
+            </div>
+            <div id="risk-status" class="risk-status">Veri Bekleniyor</div>
+            <div id="risk-detail" class="risk-detail">Risk skorunu görmek için en az birkaç gün antrenman verisi girin.</div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-title">Son 4 Hafta — Antrenman Yükü</div>
+            <div class="load-chart">
+              <canvas id="load-chart-canvas" height="110"></canvas>
+              <p id="load-chart-empty" class="placeholder-text">Henüz grafik için yeterli veri yok</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div id="stat-rehab-count" class="stat-number">0</div>
+            <div class="stat-label">Aktif Rehab</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-week-count" class="stat-number">0</div>
+            <div class="stat-label">Bu Hafta Antrenman</div>
+          </div>
+        </div>
+
+        <p class="disclaimer">Bu araç bir tahmin aracıdır, tıbbi tavsiye yerine geçmez. Ağrı veya rahatsızlık hissediyorsanız bir sağlık profesyoneline danışın.</p>
+      </section>
+
+      <!-- Antrenman Günlüğü -->
+      <section id="view-antrenman" class="view" hidden>
+        <header class="view-header">
+          <p class="eyebrow">Yeni kayıt</p>
+          <h1>Antrenman Günlüğü</h1>
+        </header>
+
+        <div class="antrenman-grid">
+          <form id="antrenman-form" class="card form-card">
+            <div class="field">
+              <label for="input-tarih">Tarih</label>
+              <input type="date" id="input-tarih" required />
+            </div>
+
+            <div class="field">
+              <label for="input-sure">Antrenman Süresi (dakika)</label>
+              <input type="number" id="input-sure" min="1" max="300" placeholder="Örn. 60" required />
+            </div>
+
+            <div class="field">
+              <label for="input-rpe">Algılanan Zorluk — RPE (1-10)</label>
+              <div class="range-row">
+                <input type="range" id="input-rpe" min="1" max="10" value="5" />
+                <span id="rpe-value" class="range-value">5</span>
+              </div>
+              <p class="hint">1: çok hafif · 10: maksimum efor</p>
+            </div>
+
+            <div id="form-error" class="form-error" hidden></div>
+            <div id="form-warning" class="form-warning" hidden></div>
+
+            <div class="yuk-preview">
+              Tahmini yük: <span id="yuk-preview-text">—</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+          </form>
+
+          <div class="card">
+            <div class="card-title">Son Kayıtlar</div>
+            <ul id="antrenman-list" class="simple-list">
+              <li class="placeholder-text">Henüz kayıt yok</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rehabilitasyon Takip -->
+      <section id="view-rehab" class="view" hidden>
+        <header class="view-header">
+          <p class="eyebrow">Rehabilitasyon</p>
+          <h1>Rehab Takip</h1>
+        </header>
+
+        <div id="rehab-list"></div>
+
+        <button type="button" id="rehab-yeni-btn" class="btn btn-primary">+ Yeni Sakatlanma Kaydı</button>
+
+        <form id="rehab-form" class="card form-card" hidden>
+          <div class="field">
+            <label for="rehab-input-tur">Sakatlanma Türü / Bölge</label>
+            <select id="rehab-input-tur" required>
+              <option value="" disabled selected>Seçiniz...</option>
+              <option value="hamstring">Hamstring Zorlanması / Tendinopatisi</option>
+              <option value="patellar">Patellar Tendinopati (Atlayıcı Dizi)</option>
+              <option value="ayak_bilegi">Ayak Bileği Burkulması / Instabilite</option>
+              <option value="asil">Aşil Tendinopatisi</option>
+              <option value="omuz">Rotator Manşet / Omuz Stabilitesi</option>
+              <option value="bel">Bel / Lumbopelvik Stabilite</option>
+              <option value="genel">Diğer / Genel</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rehab-input-not">Taraf / Ek Not (opsiyonel)</label>
+            <input type="text" id="rehab-input-not" placeholder="Örn. Sağ, Sol, 2. derece" />
+          </div>
+          <div class="field">
+            <label for="rehab-input-tarih">Tarih</label>
+            <input type="date" id="rehab-input-tarih" required />
+          </div>
+          <div id="rehab-form-error" class="form-error" hidden></div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">Oluştur</button>
+            <button type="button" id="rehab-form-iptal" class="btn btn-secondary">İptal</button>
+          </div>
+        </form>
+
+        <p class="disclaimer">Bu araç bir tahmin aracıdır, tıbbi tavsiye yerine geçmez. Ağrı veya rahatsızlık hissediyorsanız bir sağlık profesyoneline danışın.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
