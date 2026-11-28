@@ -2,8 +2,21 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sakatlanma Riski ve Rehabilitasyon Takip</title>
+  <meta name="description" content="Antrenman yükü, ACWR risk skoru ve faz bazlı rehabilitasyon takibi — tamamen tarayıcınızda çalışır, hiçbir veri sunucuya gönderilmez." />
+  <meta name="theme-color" content="#0F766E" />
+
+  <meta property="og:title" content="Sakatlanma Riski ve Rehabilitasyon Takip" />
+  <meta property="og:description" content="Antrenman yükü, ACWR risk skoru ve faz bazlı rehabilitasyon takibi — tamamen tarayıcınızda çalışır, hiçbir veri sunucuya gönderilmez." />
+  <meta property="og:image" content="og-image.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
@@ -30,9 +43,9 @@
     <!-- Masaüstünde sol menüye dönüşür, mobilde alt sekme çubuğudur -->
     <nav class="tabbar">
       <div class="nav-brand">Sakatlanma Riski</div>
-      <button class="tab-btn" data-view="dashboard">Ana Panel</button>
-      <button class="tab-btn" data-view="antrenman">Antrenman</button>
-      <button class="tab-btn" data-view="rehab">Rehab</button>
+      <button class="tab-btn" data-view="dashboard"><span class="tab-icon">📊</span><span class="tab-label">Ana Panel</span></button>
+      <button class="tab-btn" data-view="antrenman"><span class="tab-icon">🏋️</span><span class="tab-label">Antrenman</span></button>
+      <button class="tab-btn" data-view="rehab"><span class="tab-icon">🩹</span><span class="tab-label">Rehab</span></button>
     </nav>
 
     <div class="view-container">
@@ -168,6 +181,8 @@
       </section>
 
     </div>
+
+    <div id="toast-container" class="toast-container"></div>
   </main>
 
   <script src="js/app.js"></script>

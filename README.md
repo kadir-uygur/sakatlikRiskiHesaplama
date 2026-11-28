@@ -21,6 +21,15 @@ web uygulaması. Tüm veriler yalnızca kullanıcının kendi tarayıcısında
 - [x] Sakatlanma türüne özel egzersiz şablonları (6 yaygın tür + genel yedek seçenek)
 - [x] Her faz için önerilen haftalık sıklık bilgisi
 - [x] Koyu/Açık mod (tercih bu tarayıcıda hatırlanır)
+- [x] Antrenman ve rehab kayıtlarını silme (✕ / 🗑 butonları)
+- [x] Favicon, apple-touch-icon ve sosyal medya paylaşım görseli (og-image.png)
+- [x] Meta açıklama ve Open Graph etiketleri (LinkedIn/sosyal medya önizlemesi için)
+- [x] alert()/confirm() yerine toast bildirimleri (silme onayı hariç)
+- [x] Chart.js CDN'den yüklenemezse sayfanın geri kalanını bozmayan bir hata mesajı
+- [x] Mobilde input'lara odaklanınca oluşan istenmeyen yakınlaştırma (zoom) sorunu giderildi
+- [x] Mobil alt menü büyütüldü (ikon + daha büyük dokunma alanı) ve iPhone güvenli alan (safe-area) desteği eklendi — önceki haliyle en alttaki bazı butonlar menünün arkasında kalıp tıklanamıyordu
+- [x] "Aktif Rehab" sayacı düzeltildi (artık sadece tamamlanmamış programları sayıyor)
+- [x] Rehab kartında sakatlanma başlangıç tarihi gösteriliyor
 - [ ] Her egzersiz için açıklayıcı kısa metin (sırada)
 - [ ] Verilerimi İndir/Yükle (JSON yedekleme) (Hafta 4)
 - [ ] GitHub Pages yayını (Hafta 4)

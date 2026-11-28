@@ -7,6 +7,32 @@
 const STORAGE_KEY = 'sakatlanmaRiskTakipVerisi';
 const PRIVACY_SEEN_KEY = 'gizlilikUyarisiGorundu';
 
+function benzersizId(onEk) {
+  return `${onEk}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+}
+
+/* ----------------------------------------------------------
+   TOAST BİLDİRİMİ
+   alert() yerine kullanılan, kendiliğinden kaybolan küçük
+   bir bildirim kutusu.
+   ---------------------------------------------------------- */
+
+function toastGoster(mesaj, tur = 'bilgi') {
+  const konteyner = document.getElementById('toast-container');
+  if (!konteyner) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${tur}`;
+  toast.textContent = mesaj;
+  konteyner.appendChild(toast);
+
+  setTimeout(() => toast.classList.add('toast-gorunur'), 10);
+  setTimeout(() => {
+    toast.classList.remove('toast-gorunur');
+    setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
 /* ----------------------------------------------------------
    VERİ KATMANI
    ---------------------------------------------------------- */
@@ -201,7 +227,7 @@ function antrenmanFormunuBaglat() {
       // karar kullanıcıda, çünkü gerçek bir sıçrama da olabilir.
     }
 
-    data.antrenmanYukleri.push({ tarih, sureDk: Number(sure), rpe: Number(rpe), yuk, anormalMi: anormal });
+    data.antrenmanYukleri.push({ id: benzersizId('tr'), tarih, sureDk: Number(sure), rpe: Number(rpe), yuk, anormalMi: anormal });
     saveData(data);
 
     form.reset();
@@ -225,12 +251,44 @@ function antrenmanListesiniRenderla() {
     return;
   }
 
-  liste.innerHTML = kayitlar.map(k => `
-    <li>
+  liste.innerHTML = kayitlar.map(k => {
+    // Hafta 3 öncesinden kalma kayıtlarda id olmayabilir —
+    // o yüzden yedek olarak asıl dizideki index'i de taşıyoruz.
+    const yedekIndex = data.antrenmanYukleri.indexOf(k);
+    return `
+    <li data-entry-id="${k.id || ''}" data-entry-index="${yedekIndex}">
       <span>${k.tarih} · ${k.sureDk} dk · RPE ${k.rpe}</span>
-      <strong>${k.yuk}${k.anormalMi ? ' ⚠️' : ''}</strong>
-    </li>
-  `).join('');
+      <span class="simple-list-right">
+        <strong>${k.yuk}${k.anormalMi ? ' ⚠️' : ''}</strong>
+        <button type="button" class="list-delete-btn" title="Kaydı sil" aria-label="Kaydı sil">✕</button>
+      </span>
+    </li>`;
+  }).join('');
+}
+
+function antrenmanKaydiniSil(entryId, yedekIndex) {
+  const data = getData();
+  if (entryId) {
+    data.antrenmanYukleri = data.antrenmanYukleri.filter(k => k.id !== entryId);
+  } else if (Number.isInteger(yedekIndex) && yedekIndex >= 0) {
+    data.antrenmanYukleri.splice(yedekIndex, 1);
+  } else {
+    return;
+  }
+  saveData(data);
+}
+
+function antrenmanListesiniBaglat() {
+  const liste = document.getElementById('antrenman-list');
+  liste.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('list-delete-btn')) return;
+    const li = e.target.closest('li[data-entry-id]');
+    if (!li) return;
+    antrenmanKaydiniSil(li.dataset.entryId || null, Number(li.dataset.entryIndex));
+    antrenmanListesiniRenderla();
+    anaPaneliRenderla();
+    toastGoster('Kayıt silindi.');
+  });
 }
 
 /* ----------------------------------------------------------
@@ -365,32 +423,49 @@ function yukGrafiginiCiz(antrenmanYukleri) {
     return;
   }
 
+  // Chart.js bir CDN'den yükleniyor; çevrimdışıysa veya CDN
+  // engellenmişse window.Chart tanımsız kalır — bu durumda
+  // sayfanın geri kalanını bozmadan anlaşılır bir mesaj gösteririz.
+  if (typeof Chart === 'undefined') {
+    canvas.hidden = true;
+    bosMesaj.hidden = false;
+    bosMesaj.textContent = 'Grafik kütüphanesi yüklenemedi (çevrimdışı olabilirsiniz). Diğer özellikler normal çalışır.';
+    return;
+  }
+
   canvas.hidden = false;
   bosMesaj.hidden = true;
 
-  if (yukGrafigi) {
-    yukGrafigi.destroy();
-  }
-
-  yukGrafigi = new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels: ['4 hafta önce', '3 hafta önce', '2 hafta önce', 'Bu hafta'],
-      datasets: [{
-        data: haftalikVeri,
-        backgroundColor: ['#99F6E4', '#5EEAD4', '#2DD4BF', '#0F766E'],
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { beginAtZero: true, ticks: { font: { size: 10 } } },
-        x: { ticks: { font: { size: 10 } } }
-      }
+  try {
+    if (yukGrafigi) {
+      yukGrafigi.destroy();
     }
-  });
+
+    yukGrafigi = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ['4 hafta önce', '3 hafta önce', '2 hafta önce', 'Bu hafta'],
+        datasets: [{
+          data: haftalikVeri,
+          backgroundColor: ['#99F6E4', '#5EEAD4', '#2DD4BF', '#0F766E'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Grafik çizilirken hata oluştu:', err);
+    canvas.hidden = true;
+    bosMesaj.hidden = false;
+    bosMesaj.textContent = 'Grafik şu an gösterilemiyor.';
+  }
 }
 
 /* ----------------------------------------------------------
@@ -657,6 +732,12 @@ function fazBlokuOlustur(program, fazIndex) {
     </div>`;
 }
 
+function tarihiOkunurYaz(isoTarih) {
+  if (!isoTarih) return '';
+  const [yyyy, mm, gg] = isoTarih.split('-');
+  return `${gg}.${mm}.${yyyy}`;
+}
+
 function rehabProgramKartiOlustur(program) {
   const tamamlandiMi = program.aktifFazIndex >= program.fazlar.length;
 
@@ -666,6 +747,20 @@ function rehabProgramKartiOlustur(program) {
     else if (i === program.aktifFazIndex && !tamamlandiMi) durum = 'active';
     return `<div class="phase-dot phase-${durum}" title="${faz.ad}"></div>`;
   }).join('');
+
+  const silBtnHtml = `<button type="button" class="rehab-delete-btn" title="Bu kaydı sil" aria-label="Bu kaydı sil">🗑</button>`;
+  const baslikHtml = `
+    <div class="rehab-program-header">
+      <div>
+        <strong>${program.sakatlanmaAdi}</strong>
+        <div class="hint" style="margin-top:2px;">Başlangıç: ${tarihiOkunurYaz(program.sakatlanmaTarihi)}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge">${tamamlandiMi ? 'Tamamlandı' : `${program.aktifFazIndex + 1}/${program.fazlar.length}`}</span>
+        ${silBtnHtml}
+        <span class="header-chevron">▾</span>
+      </div>
+    </div>`;
 
   if (tamamlandiMi) {
     const tumFazlarHtml = program.fazlar
@@ -681,13 +776,12 @@ function rehabProgramKartiOlustur(program) {
 
     return `
       <div class="card rehab-program-card" data-program-id="${program.id}">
-        <div class="rehab-program-header">
-          <strong>${program.sakatlanmaAdi}</strong>
-          <span class="badge">Tamamlandı</span>
+        ${baslikHtml}
+        <div class="rehab-program-body">
+          <div class="rehab-phase-track">${fazTrackHtml}</div>
+          <p class="placeholder-text">Tüm rehabilitasyon fazları tamamlandı.</p>
+          ${tumFazlarHtml}
         </div>
-        <div class="rehab-phase-track">${fazTrackHtml}</div>
-        <p class="placeholder-text">Tüm rehabilitasyon fazları tamamlandı.</p>
-        ${tumFazlarHtml}
       </div>`;
   }
 
@@ -697,12 +791,11 @@ function rehabProgramKartiOlustur(program) {
 
   return `
     <div class="card rehab-program-card" data-program-id="${program.id}">
-      <div class="rehab-program-header">
-        <strong>${program.sakatlanmaAdi}</strong>
-        <span class="badge">${program.aktifFazIndex + 1}/${program.fazlar.length}</span>
+      ${baslikHtml}
+      <div class="rehab-program-body">
+        <div class="rehab-phase-track">${fazTrackHtml}</div>
+        ${fazBloklariHtml}
       </div>
-      <div class="rehab-phase-track">${fazTrackHtml}</div>
-      ${fazBloklariHtml}
     </div>`;
 }
 
@@ -730,6 +823,29 @@ function rehabListesiniBaglat() {
   });
 
   liste.addEventListener('click', (e) => {
+    // Silme butonu hariç, başlığın herhangi bir yerine tıklamak
+    // kartı açar/kapatır — tüm fazları ekranda tutmak yerine
+    // sadece açık olan kart genişler, göz yormaz.
+    const baslik = e.target.closest('.rehab-program-header');
+    if (baslik && !e.target.closest('.rehab-delete-btn')) {
+      baslik.closest('.rehab-program-card').classList.toggle('expanded');
+      return;
+    }
+
+    if (e.target.classList.contains('rehab-delete-btn')) {
+      const kart = e.target.closest('.rehab-program-card');
+      const programId = kart.dataset.programId;
+      if (confirm('Bu sakatlanma kaydını ve tüm rehab geçmişini silmek istediğine emin misin? Bu işlem geri alınamaz.')) {
+        const data = getData();
+        data.rehabProgramlari = data.rehabProgramlari.filter(p => p.id !== programId);
+        saveData(data);
+        rehabIcerigiRenderla();
+        anaPaneliRenderla();
+        toastGoster('Kayıt silindi.');
+      }
+      return;
+    }
+
     if (!e.target.classList.contains('rehab-save-btn')) return;
 
     const kart = e.target.closest('.rehab-program-card');
@@ -739,15 +855,16 @@ function rehabListesiniBaglat() {
 
     const sonuc = rehabGununuKaydet(programId, tamamlananlar, agriSeviyesi);
     if (!sonuc.basarili) {
-      alert(sonuc.hata);
+      toastGoster(sonuc.hata, 'hata');
       return;
     }
 
     rehabIcerigiRenderla();
     anaPaneliRenderla();
+    toastGoster('Bugünkü kayıt kaydedildi.', 'basari');
 
     if (sonuc.fazIlerledi) {
-      setTimeout(() => alert('Tebrikler, bir sonraki faza geçtin!'), 50);
+      setTimeout(() => toastGoster('Tebrikler, bir sonraki faza geçtin! 🎉', 'basari'), 400);
     }
   });
 }
@@ -791,11 +908,16 @@ function rehabFormunuBaglat() {
       return;
     }
 
-    yeniSakatlanmaKaydiEkle(turAnahtari, ekNot, tarih);
+    const yeniProgram = yeniSakatlanmaKaydiEkle(turAnahtari, ekNot, tarih);
     formuKapat();
 
     rehabIcerigiRenderla();
     anaPaneliRenderla();
+
+    // Yeni eklenen kayıt, diğerlerinin aksine açık gelsin —
+    // kullanıcı az önce oluşturduğu programı hemen görsün.
+    const yeniKart = document.querySelector(`.rehab-program-card[data-program-id="${yeniProgram.id}"]`);
+    if (yeniKart) yeniKart.classList.add('expanded');
   });
 }
 
@@ -810,8 +932,10 @@ function anaPaneliRenderla() {
   yediGunOnce.setDate(yediGunOnce.getDate() - 7);
   const buHaftaSayisi = data.antrenmanYukleri.filter(k => new Date(k.tarih) >= yediGunOnce).length;
 
+  const aktifRehabSayisi = data.rehabProgramlari.filter(p => p.aktifFazIndex < p.fazlar.length).length;
+
   document.getElementById('stat-week-count').textContent = buHaftaSayisi;
-  document.getElementById('stat-rehab-count').textContent = data.rehabProgramlari.length;
+  document.getElementById('stat-rehab-count').textContent = aktifRehabSayisi;
 
   const oran = acwrHesapla(data.antrenmanYukleri);
   const durum = acwrDurumuDegerlendir(oran);
@@ -867,6 +991,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   navigasyonuBaglat();
   antrenmanFormunuBaglat();
+  antrenmanListesiniBaglat();
   antrenmanListesiniRenderla();
   rehabFormunuBaglat();
   rehabListesiniBaglat();
